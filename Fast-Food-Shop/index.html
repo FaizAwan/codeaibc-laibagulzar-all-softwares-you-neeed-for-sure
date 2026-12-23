@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fast Food Shop — Offline Software</title>
+<style>
+:root{--brand:#e11d48;--brand2:#f97316;--brand3:#fbbf24;--ink:#171321;--muted:#7a738c;--bg:#f6f3fb;--card:#ffffff;--line:#ece6f5;--ok:#16a34a;--danger:#e11d48;--shadow:0 18px 45px -18px rgba(40,16,80,.28);--shadow2:0 30px 60px -22px rgba(40,16,80,.38)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none;opacity:.55}
+body::before{width:520px;height:520px;background:radial-gradient(circle,var(--brand3),transparent 65%);top:-180px;right:-120px;animation:float1 14s ease-in-out infinite alternate}
+body::after{width:460px;height:460px;background:radial-gradient(circle,var(--brand2),transparent 65%);bottom:-200px;left:180px;animation:float2 18s ease-in-out infinite alternate}
+@keyframes float1{to{transform:translate(-70px,60px) scale(1.15)}}
+@keyframes float2{to{transform:translate(80px,-50px) scale(1.1)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.92)}55%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--brand),var(--brand2));border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+button{cursor:pointer;border:0;border-radius:13px;padding:11px 18px;background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--brand);transition:transform .18s,box-shadow .18s,filter .18s;position:relative;overflow:hidden}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200% 100%;background-position:120% center;transition:background-position .6s}
+button:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 16px 32px -12px var(--brand)}
+button:hover::after{background-position:-80% center}
+button:active{transform:translateY(0) scale(.97)}
+button.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:0 6px 16px -10px rgba(40,16,80,.35)}
+button.danger{background:linear-gradient(120deg,#e11d48,#fb7185);box-shadow:0 10px 24px -10px #e11d48}
+button.ok{background:linear-gradient(120deg,#059669,#34d399);box-shadow:0 10px 24px -10px #059669}
+input,select,textarea{padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;width:100%;background:rgba(255,255,255,.92);font-size:14px;color:var(--ink);transition:border-color .18s,box-shadow .18s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin:12px 0 5px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:transparent}
+th{padding:12px 14px;text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line);background:linear-gradient(180deg,#fbf9ff,#f4efff)}
+th:first-child{border-radius:14px 0 0 0}th:last-child{border-radius:0 14px 0 0}
+td{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tbody tr{transition:background .15s,transform .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--brand) 6%,white)}
+.card{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:22px;box-shadow:var(--shadow);margin-bottom:20px;animation:rise .5s both;transform-style:preserve-3d;will-change:transform}
+.card h3{margin:0 0 14px;font-size:18px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:20px}
+.grid .card{margin-bottom:0}
+.big{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.muted{color:var(--muted);font-size:13px}
+.badge{background:linear-gradient(120deg,color-mix(in srgb,var(--brand) 14%,white),color-mix(in srgb,var(--brand2) 16%,white));color:var(--brand);padding:4px 11px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.03em;display:inline-block}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.bar{height:16px;background:linear-gradient(90deg,var(--brand),var(--brand3));border-radius:99px;min-width:3px;box-shadow:0 6px 14px -6px var(--brand)}
+/* LOGIN */
+#login{min-height:100vh;display:grid;grid-template-columns:1.15fr 1fr;position:relative;z-index:1}
+.loginHero{position:relative;overflow:hidden;background:linear-gradient(140deg,#160a2e 0%,var(--brand) 55%,var(--brand2) 110%);color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center}
+.loginHero::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);top:-200px;right:-160px;animation:float1 12s ease-in-out infinite alternate}
+.loginHero::after{content:"";position:absolute;width:420px;height:420px;border-radius:38% 62% 55% 45%/45% 40% 60% 55%;border:2px solid rgba(255,255,255,.25);bottom:-170px;left:-110px;animation:spinSlow 46s linear infinite}
+.loginHero .kicker{letter-spacing:.32em;font-size:12px;font-weight:800;text-transform:uppercase;opacity:.85}
+.loginHero h1{font-size:clamp(44px,6vw,76px);line-height:.98;margin:16px 0;letter-spacing:-.03em;font-weight:900}
+.loginHero h1 span{background:linear-gradient(90deg,#fff,var(--brand3),#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.loginHero p{font-size:17px;line-height:1.65;max-width:520px;opacity:.92}
+.heroChips{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.heroChips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);padding:9px 16px;border-radius:99px;font-size:13px;font-weight:700}
+.loginSide{display:flex;align-items:center;justify-content:center;padding:36px}
+.loginbox{background:rgba(255,255,255,.82);backdrop-filter:blur(20px);border:1px solid #fff;padding:38px;border-radius:28px;width:min(420px,94vw);box-shadow:var(--shadow2);animation:rise .6s both}
+.loginbox h2{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}
+.logoMark{width:62px;height:62px;border-radius:19px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 16px 32px -12px var(--brand);margin-bottom:16px;animation:pop .6s both}
+.logoMark svg{width:32px;height:32px}
+#lerr{color:var(--danger);font-weight:700;min-height:20px}
+/* APP SHELL */
+#app{display:none;grid-template-columns:264px 1fr;min-height:100vh;position:relative;z-index:1}
+aside{background:linear-gradient(180deg,#150826 0%,#22103f 55%,color-mix(in srgb,var(--brand) 55%,#150826) 130%);color:#fff;padding:26px 18px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+aside::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25)}
+.brandRow{display:flex;gap:13px;align-items:center;padding:4px 6px 20px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:18px}
+.brandRow .logoMark{width:50px;height:50px;border-radius:15px;margin:0;flex:none}
+.brandRow .logoMark svg{width:26px;height:26px}
+#bizName{font-size:18px;font-weight:900;line-height:1.15;letter-spacing:-.01em}
+#who{font-size:12px;color:rgba(255,255,255,.68);margin-top:3px}
+#nav{display:flex;flex-direction:column;gap:5px;flex:1}
+#nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;box-shadow:none;padding:12px 14px;border-radius:14px;font-size:14px;color:rgba(255,255,255,.82);transition:all .2s}
+#nav button svg{width:20px;height:20px;flex:none;opacity:.9}
+#nav button:hover{background:rgba(255,255,255,.12);color:#fff;transform:translateX(4px);box-shadow:none}
+#nav button.active{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 14px 28px -12px var(--brand)}
+.logoutBtn{margin-top:16px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.22);box-shadow:none!important;width:100%}
+main{padding:30px 34px 50px;max-width:1340px;width:100%;margin:auto;min-width:0}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:36px;letter-spacing:-.03em;font-weight:900}
+.topbar .sub{color:var(--muted);margin-top:4px;font-size:14px}
+.dateChip{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid #fff;box-shadow:var(--shadow);padding:11px 18px;border-radius:99px;font-weight:800;font-size:13px}
+.dateChip b{color:var(--brand)}
+#view{animation:rise .45s both}
+#view.leaving{opacity:0;transform:translateY(10px);transition:all .16s}
+/* HERO + STATS */
+.hero{background:linear-gradient(125deg,#180a33 0%,var(--brand) 58%,var(--brand2) 115%);color:#fff;border-radius:28px;padding:34px 36px;margin-bottom:22px;position:relative;overflow:hidden;box-shadow:var(--shadow2);animation:rise .55s both}
+.hero::before{content:"";position:absolute;width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.38),transparent 65%);top:-220px;right:-90px;animation:float1 11s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;width:300px;height:300px;border-radius:42% 58% 60% 40%/45% 42% 58% 55%;border:2px solid rgba(255,255,255,.28);bottom:-180px;right:190px;animation:spinSlow 40s linear infinite}
+.hero .kicker{letter-spacing:.3em;font-size:11px;font-weight:800;text-transform:uppercase;opacity:.85;position:relative;z-index:1}
+.hero h2{font-size:clamp(28px,4vw,44px);margin:10px 0 8px;letter-spacing:-.025em;line-height:1.05;position:relative;z-index:1}
+.hero p{margin:0;opacity:.92;font-size:15px;position:relative;z-index:1}
+.heroActions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;position:relative;z-index:1}
+.heroActions button{background:#fff;color:var(--brand);box-shadow:0 16px 30px -14px rgba(0,0,0,.5)}
+.heroActions button.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(8px)}
+.stat{color:#fff;border:0;overflow:hidden;position:relative;min-height:138px}
+.stat::before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.18);top:-85px;right:-55px}
+.stat::after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.25);bottom:-65px;right:26px}
+.stat .ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;z-index:1}
+.stat .ic svg{width:24px;height:24px}
+.stat .lbl{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.88;position:relative;z-index:1}
+.stat .big{color:#fff;position:relative;z-index:1;margin-top:4px}
+.stat:nth-child(6n+1){background:linear-gradient(130deg,var(--brand),var(--brand2))}
+.stat:nth-child(6n+2){background:linear-gradient(130deg,#0ea5e9,#6366f1)}
+.stat:nth-child(6n+3){background:linear-gradient(130deg,#059669,#34d399)}
+.stat:nth-child(6n+4){background:linear-gradient(130deg,#f59e0b,#ef4444)}
+.stat:nth-child(6n+5){background:linear-gradient(130deg,#8b5cf6,#ec4899)}
+.stat:nth-child(6n+6){background:linear-gradient(130deg,#0f766e,#22d3ee)}
+.chartWrap{display:grid;grid-template-columns:1.7fr 1fr;gap:20px}
+.bars{display:flex;align-items:flex-end;gap:14px;height:190px;padding:18px 6px 0}
+.barCol{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;height:100%;justify-content:flex-end}
+.barCol .bv{font-size:11px;font-weight:800;color:var(--brand)}
+.barCol .bf{width:100%;max-width:52px;border-radius:13px 13px 6px 6px;background:linear-gradient(180deg,var(--brand3),var(--brand) 60%,var(--brand2));transform-origin:bottom;animation:barGrow .8s cubic-bezier(.2,.9,.3,1.2) both;box-shadow:0 14px 24px -12px var(--brand);min-height:5px}
+.barCol .bd{font-size:11px;color:var(--muted);font-weight:700}
+.donutBox{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.legend div{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:14px}
+.legend i{width:14px;height:14px;border-radius:5px;display:inline-block}
+.alertRow{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:15px;background:linear-gradient(120deg,#fff7ed,#fff1f2);border:1px solid #fed7aa;margin-bottom:10px;font-weight:600}
+.okRow{padding:14px 16px;border-radius:15px;background:linear-gradient(120deg,#ecfdf5,#f0fdfa);border:1px solid #a7f3d0;font-weight:700;color:#047857}
+/* POS */
+.pos{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;align-items:start}
+.menuitem{background:rgba(255,255,255,.92);border:1px solid #fff;border-radius:20px;padding:20px;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;animation:rise .45s both;transform-style:preserve-3d;position:relative;overflow:hidden}
+.menuitem::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--brand),var(--brand3),var(--brand2))}
+.menuitem:hover{box-shadow:var(--shadow2)}
+.menuitem:active{transform:scale(.96)!important}
+.menuitem b{font-size:16px}
+.menuitem .price{font-size:23px;font-weight:900;color:var(--brand);margin:9px 0 3px;letter-spacing:-.02em}
+.billCard{position:sticky;top:24px}
+#totals{background:linear-gradient(140deg,#fbf9ff,#f1eaff);border:1px dashed color-mix(in srgb,var(--brand) 45%,white);border-radius:17px;padding:16px;margin-top:14px;line-height:1.75}
+.qtyBtn{padding:5px 12px!important;border-radius:9px!important}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--brand);cursor:pointer}
+#printArea{display:none}
+@media(max-width:980px){.chartWrap{grid-template-columns:1fr}.pos{grid-template-columns:1fr}.billCard{position:static}}
+@media(max-width:860px){#login{grid-template-columns:1fr}.loginHero{padding:40px 28px}.loginHero h1{font-size:42px}
+#app{grid-template-columns:1fr}aside{position:static;height:auto}main{padding:20px 16px 40px}.topbar h1{font-size:28px}
+#nav{flex-direction:row;flex-wrap:wrap}#nav button{width:auto;padding:10px 13px}#nav button span{display:none}}
+@media print{body>*{display:none!important}body::before,body::after{display:none!important}#printArea{display:block!important;font-family:"Courier New",monospace;width:302px;color:#000;font-size:13px;line-height:1.55}}
+</style></head><body><div id="login">
+<div class="loginHero"><div class="kicker">Offline Business Software</div><h1>Fast food,<br><span>fast billing.</span></h1><p>Counter billing, deals, khata, stock and reports — a complete premium software for your fast food shop. Works fully offline, your data never leaves this computer.</p>
+<div class="heroChips"><span>POS Billing</span><span>Kitchen Slips</span><span>Khata Book</span><span>Stock Alerts</span><span>Daily Reports</span></div></div>
+<div class="loginSide"><div class="loginbox">
+<div class="logoMark" id="loginLogo"></div>
+<h2>Welcome back</h2><p class="muted">Login to your offline software. Data stays on this computer.</p>
+<label>Username</label><input id="lu" value="admin">
+<label>Password</label><input id="lp" type="password" value="admin123" onkeydown="if(event.key==='Enter')doLogin()">
+<p style="margin-top:20px"><button style="width:100%;padding:15px;font-size:16px" onclick="doLogin()">Login to Dashboard</button></p>
+<p class="muted">Default: admin/admin123 · manager/manager123 · cashier/cashier123<br>Change passwords in Settings after first login.</p>
+<p id="lerr"></p></div></div></div>
+<div id="app">
+<aside><div class="brandRow"><div class="logoMark" id="sideLogo"></div><div><div id="bizName">Fast Food Shop</div><div id="who"></div></div></div>
+<div id="nav"></div><button class="logoutBtn" onclick="logout()">Logout</button></aside>
+<main><div class="topbar"><div><h1 id="title"></h1><div class="sub" id="subtitle"></div></div>
+<div class="dateChip" id="dateChip"></div></div><div id="view"></div></main>
+</div>
+<div id="printArea"></div><script>
+const KEY='fastFoodShopDB_v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=n=>'Rs '+Math.round(+n||0).toLocaleString('en-PK');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICONS={dashboard:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+pos:'<path d="M4 7h16l-1.5 9h-13z"/><path d="M6 7l-1-3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/>',
+orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+menu:'<path d="M5 3v8M9 3v8M7 11v10M7 3v3M16 3c-2 0-3 3-3 6 0 2 1 3 3 3v9"/>',
+customers:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.2-4-4.8"/>',
+stock:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+purchases:'<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/>',
+expenses:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',
+staff:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+reports:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/>',
+tables:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+reservations:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+kitchen:'<path d="M7 13.5A4.5 4.5 0 0 1 7.6 4.6a6 6 0 0 1 8.8 0A4.5 4.5 0 0 1 17 13.5V17H7z"/><path d="M7 21h10"/>',
+sales:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+profit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 3.8 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7"/>',
+khata:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+alert:'<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17.5v.5"/>',
+flame:'<path d="M12 3c1 4-4 5.5-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 8 13 5 12 3z"/>'};
+const icon=(n,s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${s?`style="width:${s}px;height:${s}px"`:''}>${ICONS[n]||ICONS.dashboard}</svg>`;
+function statCard(ic,label,value,raw){return `<div class="card stat tilt"><div class="ic">${icon(ic)}</div><div class="lbl">${label}</div><div class="big" ${raw!=null?`data-count="${raw}"`:''}>${value}</div></div>`}
+function animateCounters(){document.querySelectorAll('[data-count]').forEach(el=>{const target=+el.dataset.count;if(!isFinite(target))return;const money=el.textContent.includes('Rs');const t0=performance.now(),dur=900;
+ const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3),v=Math.round(target*e);el.textContent=money?fmt(v):v.toLocaleString('en-PK');if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function initTilt(){document.querySelectorAll('.tilt,.menuitem,.stat').forEach(el=>{if(el.dataset.tilt)return;el.dataset.tilt=1;
+ el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ el.style.transform=`perspective(850px) rotateX(${(-y*9).toFixed(2)}deg) rotateY(${(x*11).toFixed(2)}deg) translateY(-4px)`});
+ el.addEventListener('mouseleave',()=>{el.style.transform='';el.style.transition='transform .45s cubic-bezier(.2,.9,.3,1.4)';setTimeout(()=>el.style.transition='',460)})})}
+document.addEventListener('mousemove',e=>{const x=(e.clientX/innerWidth-.5)*26,y=(e.clientY/innerHeight-.5)*26;
+ document.body.style.setProperty('--px',x+'px');document.body.style.setProperty('--py',y+'px')});
+function weekChart(){let days=[],max=1;for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);const ds=d.toISOString().slice(0,10);
+ const s=sums(dayOrders(ds),x=>x.total);max=Math.max(max,s);days.push({label:d.toLocaleDateString('en-GB',{weekday:'short'}),s})}
+ return `<div class="bars">${days.map((d,i)=>`<div class="barCol"><div class="bv">${d.s?fmt(d.s).replace('Rs ',''):''}</div><div class="bf" style="height:${Math.max(3,d.s/max*118)}px;animation-delay:${i*70}ms"></div><div class="bd">${d.label}</div></div>`).join('')}</div>`}
+function donut(parts){const total=parts.reduce((a,p)=>a+Math.max(0,p.v),0)||1;let acc=0;const R=64,C=2*Math.PI*R;
+ const segs=parts.map(p=>{const frac=Math.max(0,p.v)/total;const s=`<circle cx="84" cy="84" r="${R}" fill="none" stroke="${p.c}" stroke-width="26" stroke-dasharray="${(frac*C).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-acc*C).toFixed(1)}" transform="rotate(-90 84 84)" stroke-linecap="butt"/>`;acc+=frac;return s}).join('');
+ return `<div class="donutBox"><svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="${R}" fill="none" stroke="#f0eaf8" stroke-width="26"/>${segs}<text x="84" y="80" text-anchor="middle" font-size="13" fill="#7a738c" font-weight="700">TODAY</text><text x="84" y="103" text-anchor="middle" font-size="19" font-weight="900" fill="#171321">${fmt(parts[0].v)}</text></svg>
+ <div class="legend">${parts.map(p=>`<div><i style="background:${p.c}"></i>${p.label} — <b>${fmt(p.v)}</b></div>`).join('')}</div></div>`}
+
+function seed(){return{
+ settings:{name:'My Fast Food Shop',address:'Main Bazaar, Pakistan',phone:'0300-0000000',tax:0,footer:'Thank you! Please visit again.'},
+ users:[{id:uid(),username:'admin',password:'admin123',role:'admin',name:'Admin'},
+        {id:uid(),username:'manager',password:'manager123',role:'manager',name:'Manager'},
+        {id:uid(),username:'cashier',password:'cashier123',role:'cashier',name:'Cashier'}],
+ menu:[
+  ['Zinger Burger','Burgers',450,50],['Chicken Burger','Burgers',300,50],['Beef Smash Burger','Burgers',650,40],
+  ['Loaded Fries','Fries',500,60],['Regular Fries','Fries',200,100],['Chicken Wings (6)','Sides',550,40],
+  ['Deal 1: Burger+Fries+Drink','Deals',750,30],['Family Deal','Deals',1999,15],
+  ['Cold Drink 345ml','Drinks',80,200],['Mint Margarita','Drinks',250,50]
+ ].map(x=>({id:uid(),name:x[0],cat:x[1],price:x[2],stock:x[3],low:10})),
+ customers:[{id:uid(),name:'Walk-in Customer',phone:'',balance:0}],
+ orders:[],purchases:[],expenses:[],staff:[],payments:[]
+}}
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){DB=seed()}
+let user=JSON.parse(sessionStorage.getItem('ffs_user')||'null');
+let cart=[],view='dashboard';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+const $=id=>document.getElementById(id);
+const val=id=>$(id)?$(id).value.trim():'';
+const num=id=>+val(id)||0;
+function doLogin(){const u=DB.users.find(x=>x.username===val('lu')&&x.password===val('lp'));
+ if(!u){$('lerr').textContent='Wrong username or password';return}
+ user={username:u.username,role:u.role,name:u.name};sessionStorage.setItem('ffs_user',JSON.stringify(user));showApp()}
+function logout(){sessionStorage.removeItem('ffs_user');location.reload()}
+const VIEWS=[['dashboard','Dashboard'],['pos','POS Billing'],['orders','Orders'],['menu','Menu'],['customers','Customers / Khata'],
+['stock','Stock'],['purchases','Purchases'],['expenses','Expenses'],['staff','Staff'],['reports','Reports'],['settings','Settings & Backup']];
+function allowed(v){if(user.role==='admin')return true;
+ if(user.role==='manager')return v!=='settings';
+ return ['dashboard','pos','orders','menu','customers'].includes(v)}
+function showApp(){$('login').style.display='none';$('app').style.display='grid';
+ $('bizName').textContent=DB.settings.name;$('who').textContent=user.name+' ('+user.role+')';
+ $('loginLogo').innerHTML=icon('flame');$('sideLogo').innerHTML=icon('flame');$('dateChip').innerHTML='<b>'+new Date().toLocaleDateString('en-GB',{weekday:'long'})+'</b> · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});$('nav').innerHTML=VIEWS.filter(v=>allowed(v[0])).map(v=>`<button data-v="${v[0]}" class="${view===v[0]?'active':''}" onclick="go('${v[0]}')">${icon(v[0])}<span>${v[1]}</span></button>`).join('');
+ go(allowed(view)?view:'dashboard')}
+function go(v){view=v;$('title').textContent=(VIEWS.find(x=>x[0]===v)||[])[1]||v;$('subtitle').textContent='Counter, kitchen and khata — all in one place';$('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));const vw=$('view');vw.classList.add('leaving');setTimeout(()=>{({dashboard:vDash,pos:vPOS,orders:vOrders,menu:vMenu,customers:vCustomers,stock:vStock,purchases:vPurchases,expenses:vExpenses,staff:vStaff,reports:vReports,settings:vSettings}[v]||vDash)();vw.classList.remove('leaving');vw.style.animation='none';void vw.offsetWidth;vw.style.animation='';initTilt();window.scrollTo({top:0,behavior:'smooth'})},150)}
+function sums(list,f){return list.reduce((a,x)=>a+(+f(x)||0),0)}
+function dayOrders(d){return DB.orders.filter(o=>o.date===d)}
+function vDash(){const t=today(),o=dayOrders(t),sales=sums(o,x=>x.total),exp=sums(DB.expenses.filter(e=>e.date===t),x=>x.amount);
+ const low=DB.menu.filter(m=>m.stock<=m.low),khata=sums(DB.customers,x=>x.balance);
+ const recent=[...DB.orders].reverse().slice(0,5);
+ $('view').innerHTML=`<div class="hero"><div class="kicker">Fast Food · Live Counter</div>
+ <h2>${sales>0?'Great going — '+fmt(sales)+' sold today':'Ready for today\u2019s rush?'}</h2>
+ <p>${o.length} orders completed · ${low.length} items need restock · Khata due ${fmt(khata)}</p>
+ <div class="heroActions"><button onclick="go('pos')">New Bill</button><button class="ghost" onclick="go('orders')">View Orders</button><button class="ghost" onclick="go('reports')">Reports</button></div></div>
+ <div class="grid">
+ ${statCard('sales','Today Sales',fmt(sales),sales)}${statCard('orders','Today Orders',o.length,o.length)}
+ ${statCard('expenses','Today Expenses',fmt(exp),exp)}${statCard('profit','Today Profit',fmt(sales-exp),sales-exp)}
+ ${statCard('khata','Khata Due',fmt(khata),khata)}${statCard('alert','Low Stock Items',low.length,low.length)}
+ </div>
+ <div class="chartWrap"><div class="card"><h3>Last 7 Days Sales</h3>${weekChart()}</div>
+ <div class="card"><h3>Today at a Glance</h3>${donut([{label:'Sales',v:sales,c:'#e11d48'},{label:'Expenses',v:exp,c:'#f59e0b'},{label:'Profit',v:Math.max(0,sales-exp),c:'#10b981'}])}</div></div>
+ <div class="chartWrap"><div class="card"><h3>Low Stock Alerts</h3>${low.length?low.map(m=>`<div class="alertRow"><span>${esc(m.name)}</span><span class="badge">${m.stock} left</span></div>`).join(''):'<div class="okRow">All stock levels are healthy</div>'}</div>
+ <div class="card"><h3>Recent Orders</h3>${recent.length?`<table><tr><th>#</th><th>Customer</th><th>Total</th></tr>${recent.map(x=>`<tr><td><b>#${x.no}</b></td><td>${esc(x.customer)}</td><td><b>${fmt(x.total)}</b></td></tr>`).join('')}</table>`:'<p class="muted">No orders yet — first bill from POS Billing.</p>'}</div></div>`;
+ animateCounters();initTilt()}
+function vPOS(){const cats=['All',...new Set(DB.menu.map(m=>m.cat))];
+ $('view').innerHTML=`<div class="pos"><div><div class="row"><input id="search" placeholder="Search menu..." oninput="filterMenu()">
+ <select id="cat" onchange="filterMenu()">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
+ <div class="grid" id="menuGrid" style="margin-top:14px"></div></div>
+ <div class="card billCard"><h3>Bill</h3>
+ <label>Order Type</label><select id="otype"><option>Dine-in</option><option>Takeaway</option><option>Delivery</option></select>
+ <label>Table / Rider / Note</label><input id="onote" placeholder="Table 3 / Rider name">
+ <label>Customer</label><select id="ocust">${DB.customers.map(c=>`<option value="${c.id}">${esc(c.name)} ${c.phone?'('+esc(c.phone)+')':''}</option>`).join('')}</select>
+ <div id="cartBox"></div>
+ <label>Discount (Rs)</label><input id="disc" type="number" value="0" oninput="renderCart()">
+ <label>Paid (Rs)</label><input id="paid" type="number" value="0" oninput="renderCart()">
+ <div id="totals"></div>
+ <p class="row"><button class="ok" onclick="checkout(false)">Save Order</button>
+ <button onclick="checkout(true)">Save + Print Receipt</button></p>
+ <p><button class="sec" style="width:100%" onclick="printKitchen()">Print Kitchen Slip (current bill)</button></p>
+ </div></div>`;filterMenu();renderCart()}
+function filterMenu(){const q=val('search').toLowerCase(),c=val('cat');
+ $('menuGrid').innerHTML=DB.menu.filter(m=>(c==='All'||m.cat===c)&&m.name.toLowerCase().includes(q))
+ .map((m,i)=>`<div class="menuitem" style="animation-delay:${i*35}ms" onclick="addCart('${m.id}')"><span class="badge">${esc(m.cat)}</span>
+ <div style="margin-top:10px"><b>${esc(m.name)}</b></div><div class="price">${fmt(m.price)}</div>
+ <span class="muted">${m.stock<=0?'<b style="color:#e11d48">Out of stock</b>':'Stock: '+m.stock}</span></div>`).join('')||'<p>No items</p>'}
+function addCart(id){const m=DB.menu.find(x=>x.id===id);if(m.stock<=0)return alert('Out of stock');
+ const line=cart.find(x=>x.id===id);line?line.qty++:cart.push({id,name:m.name,price:m.price,qty:1});renderCart()}
+function cartTotals(){const sub=sums(cart,x=>x.price*x.qty),disc=num('disc'),tax=Math.round((sub-disc)*DB.settings.tax/100);
+ return{sub,disc,tax,total:sub-disc+tax,paid:num('paid')}}
+function renderCart(){if(!$('cartBox'))return;const t=cartTotals();
+ $('cartBox').innerHTML=cart.length?`<table>${cart.map((x,i)=>`<tr><td>${esc(x.name)}</td>
+ <td><button class="sec qtyBtn" onclick="chgQty(${i},-1)">−</button> ${x.qty} <button class="sec qtyBtn" onclick="chgQty(${i},1)">+</button></td>
+ <td>${fmt(x.price*x.qty)}</td><td><button class="danger" onclick="cart.splice(${i},1);renderCart()">×</button></td></tr>`).join('')}</table>`:'<p class="muted">Tap menu items to add.</p>';
+ $('totals').innerHTML=`<p>Subtotal: <b>${fmt(t.sub)}</b><br>Discount: ${fmt(t.disc)}<br>Tax (${DB.settings.tax}%): ${fmt(t.tax)}<br>
+ <span class="big">Total: ${fmt(t.total)}</span><br>Balance / Khata due: <b>${fmt(Math.max(0,t.total-t.paid))}</b>
+ ${t.paid>t.total?'<br>Change return: <b>'+fmt(t.paid-t.total)+'</b>':''}</p>`}
+function chgQty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);renderCart()}
+function checkout(print){if(!cart.length)return alert('Bill is empty');const t=cartTotals();
+ const cust=DB.customers.find(c=>c.id===val('ocust'));const due=Math.max(0,t.total-t.paid);
+ const order={id:uid(),no:DB.orders.length+1,date:today(),time:new Date().toLocaleTimeString(),type:val('otype'),note:val('onote'),
+ customerId:cust.id,customer:cust.name,items:JSON.parse(JSON.stringify(cart)),...t,due,cashier:user.username,status:'Completed'};
+ cart.forEach(x=>{const m=DB.menu.find(y=>y.id===x.id);if(m)m.stock=Math.max(0,m.stock-x.qty)});
+ if(due>0)cust.balance+=due;DB.orders.push(order);save();cart=[];
+ if(print)printReceipt(order);alert('Order #'+order.no+' saved. Total '+fmt(order.total));go('pos')}
+function receiptHTML(o,kitchen){const s=DB.settings;return `<div style="text-align:center"><h2>${esc(s.name)}</h2>
+ ${esc(s.address)}<br>${esc(s.phone)}<hr><b>${kitchen?'KITCHEN SLIP':'RECEIPT'}</b> #${o.no||'-'}<br>${o.date||today()} ${o.time||''}<br>
+ ${esc(o.type||'')} ${esc(o.note||'')}<br>Customer: ${esc(o.customer||'Walk-in')}</div><hr>
+ ${(o.items||cart).map(x=>`${esc(x.name)} x${x.qty} .... ${fmt(x.price*x.qty)}`).join('<br>')}<hr>
+ ${kitchen?'':'Total: <b>'+fmt(o.total)+'</b><br>Paid: '+fmt(o.paid)+'<br>Due: '+fmt(o.due)+'<br><br>'+esc(s.footer)}`}
+function printReceipt(o){$('printArea').innerHTML=receiptHTML(o,false);window.print()}
+function printKitchen(){if(!cart.length)return alert('Bill is empty');
+ $('printArea').innerHTML=receiptHTML({items:cart,type:val('otype'),note:val('onote')},true);window.print()}
+function searchBox(){return `<input placeholder="Search..." oninput="document.querySelectorAll('tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')" style="margin-bottom:12px">`}
+function vOrders(){$('view').innerHTML=searchBox()+`<div class="card"><table><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Customer</th><th>Items</th><th>Total</th><th>Due</th><th></th></tr></thead><tbody>
+ ${[...DB.orders].reverse().map(o=>`<tr><td>${o.no}</td><td>${o.date}</td><td>${esc(o.type)} ${esc(o.note)}</td><td>${esc(o.customer)}</td>
+ <td>${o.items.map(x=>esc(x.name)+' x'+x.qty).join(', ')}</td><td>${fmt(o.total)}</td><td>${fmt(o.due)}</td>
+ <td><button class="sec" onclick="printOrder('${o.id}')">Print</button>
+ <button class="sec" onclick="whatsappReceipt('${o.id}')">WhatsApp Text</button></td></tr>`).join('')}</tbody></table></div>`}
+function printOrder(id){printReceipt(DB.orders.find(o=>o.id===id))}
+function whatsappReceipt(id){const o=DB.orders.find(x=>x.id===id);
+ const txt=`${DB.settings.name}\nReceipt #${o.no} ${o.date}\n`+o.items.map(x=>`${x.name} x${x.qty} = ${fmt(x.price*x.qty)}`).join('\n')+`\nTotal: ${fmt(o.total)}\nPaid: ${fmt(o.paid)} Due: ${fmt(o.due)}`;
+ if(navigator.clipboard)navigator.clipboard.writeText(txt);alert('Receipt text copied — paste in WhatsApp:\n\n'+txt)}
+function vMenu(){$('view').innerHTML=`<div class="card"><h3>Add Menu Item</h3><div class="row">
+ <input id="mname" placeholder="Item name"><input id="mcat" placeholder="Category"><input id="mprice" type="number" placeholder="Price">
+ <input id="mstock" type="number" placeholder="Stock"><button onclick="addMenu()">Add</button></div></div>`+searchBox()+
+ `<div class="card"><table><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>
+ ${DB.menu.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.cat)}</td><td>${fmt(m.price)}</td><td>${m.stock}</td>
+ <td><button class="sec" onclick="editMenu('${m.id}')">Edit</button> <button class="danger" onclick="delItem('menu','${m.id}')">Delete</button></td></tr>`).join('')}
+ </tbody></table></div>`}
+function addMenu(){if(!val('mname'))return alert('Name required');
+ DB.menu.push({id:uid(),name:val('mname'),cat:val('mcat')||'General',price:num('mprice'),stock:num('mstock'),low:10});save();go('menu')}
+function editMenu(id){const m=DB.menu.find(x=>x.id===id);
+ const name=prompt('Item name',m.name);if(name===null)return;const price=prompt('Price',m.price);const stock=prompt('Stock',m.stock);
+ m.name=name;m.price=+price||m.price;m.stock=+stock||0;save();go(view)}
+function delItem(col,id){if(!confirm('Delete this record?'))return;DB[col]=DB[col].filter(x=>x.id!==id);save();go(view)}
+function vCustomers(){$('view').innerHTML=`<div class="card"><h3>Add Customer</h3><div class="row">
+ <input id="cname" placeholder="Name"><input id="cphone" placeholder="Phone"><input id="cbal" type="number" placeholder="Opening khata">
+ <button onclick="addCustomer()">Add</button></div></div>`+searchBox()+
+ `<div class="card"><table><thead><tr><th>Name</th><th>Phone</th><th>Khata Due</th><th>Orders</th><th></th></tr></thead><tbody>
+ ${DB.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td><b>${fmt(c.balance)}</b></td>
+ <td>${DB.orders.filter(o=>o.customerId===c.id).length}</td>
+ <td><button class="ok" onclick="payKhata('${c.id}')">Receive Payment</button></td></tr>`).join('')}</tbody></table></div>`}
+function addCustomer(){if(!val('cname'))return alert('Name required');
+ DB.customers.push({id:uid(),name:val('cname'),phone:val('cphone'),balance:num('cbal')});save();go('customers')}
+function payKhata(id){const c=DB.customers.find(x=>x.id===id);const amt=+prompt('Payment received from '+c.name+' (due '+fmt(c.balance)+')');
+ if(!amt)return;c.balance=Math.max(0,c.balance-amt);DB.payments.push({id:uid(),date:today(),customer:c.name,amount:amt});save();go('customers')}
+function vStock(){$('view').innerHTML=searchBox()+`<div class="card"><table><thead><tr><th>Item</th><th>Stock</th><th>Low Alert At</th><th>Adjust</th></tr></thead><tbody>
+ ${DB.menu.map(m=>`<tr><td>${esc(m.name)} ${m.stock<=m.low?' <span class="badge">LOW</span>':''}</td><td><b>${m.stock}</b></td><td>${m.low}</td>
+ <td><button class="sec" onclick="adjStock('${m.id}',-1)">−1</button> <button class="sec" onclick="adjStock('${m.id}',1)">+1</button>
+ <button class="sec" onclick="adjStockPrompt('${m.id}')">Set Qty</button></td></tr>`).join('')}</tbody></table></div>`}
+function adjStock(id,d){const m=DB.menu.find(x=>x.id===id);m.stock=Math.max(0,m.stock+d);save();go('stock')}
+function adjStockPrompt(id){const m=DB.menu.find(x=>x.id===id);const q=prompt('New stock qty for '+m.name,m.stock);
+ if(q!==null){m.stock=Math.max(0,+q||0);save();go('stock')}}
+function vPurchases(){$('view').innerHTML=`<div class="card"><h3>Add Purchase</h3><div class="grid">
+ <div><label>Supplier</label><input id="psup"></div><div><label>Item / Detail</label><input id="pitem"></div>
+ <div><label>Add stock to menu item (optional)</label><select id="pmenu"><option value="">— none —</option>
+ ${DB.menu.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></div>
+ <div><label>Qty</label><input id="pqty" type="number" value="1"></div>
+ <div><label>Total Cost</label><input id="pcost" type="number"></div><div><label>Paid</label><input id="ppaid" type="number"></div></div>
+ <p><button onclick="addPurchase()">Save Purchase</button></p></div>`+searchBox()+
+ `<div class="card"><table><thead><tr><th>Date</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Cost</th><th>Paid</th><th>Payable</th></tr></thead><tbody>
+ ${[...DB.purchases].reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.supplier)}</td><td>${esc(p.item)}</td><td>${p.qty}</td>
+ <td>${fmt(p.cost)}</td><td>${fmt(p.paid)}</td><td><b>${fmt(p.cost-p.paid)}</b></td></tr>`).join('')}</tbody></table>
+ <p>Total payable: <b>${fmt(sums(DB.purchases,p=>p.cost-p.paid))}</b></p></div>`}
+function addPurchase(){const p={id:uid(),date:today(),supplier:val('psup'),item:val('pitem'),qty:num('pqty'),cost:num('pcost'),paid:num('ppaid')};
+ if(val('pmenu')){const m=DB.menu.find(x=>x.id===val('pmenu'));if(m)m.stock+=p.qty}
+ DB.purchases.push(p);save();go('purchases')}
+function vExpenses(){$('view').innerHTML=`<div class="card"><h3>Add Expense</h3><div class="row">
+ <input id="ecat" placeholder="Category (Rent, Gas, Salary...)"><input id="enote" placeholder="Note">
+ <input id="eamt" type="number" placeholder="Amount"><button onclick="addExpense()">Add</button></div></div>`+searchBox()+
+ `<div class="card"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody>
+ ${[...DB.expenses].reverse().map(e=>`<tr><td>${e.date}</td><td>${esc(e.cat)}</td><td>${esc(e.note)}</td><td>${fmt(e.amount)}</td>
+ <td><button class="danger" onclick="delItem('expenses','${e.id}')">Delete</button></td></tr>`).join('')}</tbody></table></div>`}
+function addExpense(){DB.expenses.push({id:uid(),date:today(),cat:val('ecat')||'General',note:val('enote'),amount:num('eamt')});save();go('expenses')}
+function vStaff(){$('view').innerHTML=`<div class="card"><h3>Add Staff</h3><div class="row">
+ <input id="sname" placeholder="Name"><input id="srole" placeholder="Role (Cook, Rider...)">
+ <input id="ssal" type="number" placeholder="Monthly salary"><button onclick="addStaff()">Add</button></div></div>
+ <div class="card"><table><thead><tr><th>Name</th><th>Role</th><th>Salary</th><th>Present Today</th><th>Days Present (total)</th><th></th></tr></thead><tbody>
+ ${DB.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${fmt(s.salary)}</td>
+ <td><input type="checkbox" style="width:auto" ${(s.attendance||[]).includes(today())?'checked':''} onchange="markAtt('${s.id}',this.checked)"></td>
+ <td>${(s.attendance||[]).length}</td><td><button class="danger" onclick="delItem('staff','${s.id}')">Delete</button></td></tr>`).join('')}
+ </tbody></table></div>`}
+function addStaff(){if(!val('sname'))return;DB.staff.push({id:uid(),name:val('sname'),role:val('srole'),salary:num('ssal'),attendance:[]});save();go('staff')}
+function markAtt(id,on){const s=DB.staff.find(x=>x.id===id);s.attendance=s.attendance||[];
+ s.attendance=on?[...new Set([...s.attendance,today()])]:s.attendance.filter(d=>d!==today());save()}
+function vReports(){const from=val('rfrom')||'2000-01-01',to=val('rto')||'2999-12-31';
+ const o=DB.orders.filter(x=>x.date>=from&&x.date<=to),e=DB.expenses.filter(x=>x.date>=from&&x.date<=to),
+ p=DB.purchases.filter(x=>x.date>=from&&x.date<=to);
+ const sales=sums(o,x=>x.total),exp=sums(e,x=>x.amount),pur=sums(p,x=>x.cost);
+ const items={};o.forEach(x=>x.items.forEach(i=>{items[i.name]=items[i.name]||{qty:0,amt:0};items[i.name].qty+=i.qty;items[i.name].amt+=i.price*i.qty}));
+ $('view').innerHTML=`<div class="card"><div class="row"><div><label>From</label><input id="rfrom" type="date" value="${from==='2000-01-01'?'':from}"></div>
+ <div><label>To</label><input id="rto" type="date" value="${to==='2999-12-31'?'':to}"></div>
+ <button onclick="vReports()">Show Report</button><button class="sec" onclick="exportCSV()">Export Orders CSV</button>
+ <button class="sec" onclick="window.print()">Print / PDF</button></div></div>
+ <div class="grid">${[['Sales',fmt(sales)],['Orders',o.length],['Expenses',fmt(exp)],['Purchases',fmt(pur)],
+ ['Profit (Sales-Exp-Purchases)',fmt(sales-exp-pur)],['Khata Due (all)',fmt(sums(DB.customers,x=>x.balance))]]
+ .map(x=>`<div class="card stat tilt"><div class="lbl">${x[0]}</div><div class="big">${x[1]}</div></div>`).join('')}</div>
+ <div class="card"><h3>Item-wise Sales</h3><table><tr><th>Item</th><th>Qty Sold</th><th>Amount</th></tr>
+ ${Object.entries(items).sort((a,b)=>b[1].amt-a[1].amt).map(([n,x])=>`<tr><td>${esc(n)}</td><td>${x.qty}</td><td>${fmt(x.amt)}</td></tr>`).join('')}</table></div>`}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function exportCSV(){const rows=[['Order','Date','Type','Customer','Total','Paid','Due'],
+ ...DB.orders.map(o=>[o.no,o.date,o.type,o.customer,o.total,o.paid,o.due])];
+ download('orders.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
+function vSettings(){const s=DB.settings;$('view').innerHTML=`
+ <div class="card"><h3>Business Settings</h3>
+ <label>Business Name</label><input id="setname" value="${esc(s.name)}">
+ <label>Address</label><input id="setaddr" value="${esc(s.address)}">
+ <label>Phone</label><input id="setphone" value="${esc(s.phone)}">
+ <label>Tax %</label><input id="settax" type="number" value="${s.tax}">
+ <label>Receipt Footer</label><input id="setfoot" value="${esc(s.footer)}">
+ <p><button onclick="saveSettings()">Save Settings</button></p></div>
+ <div class="card"><h3>Users & Roles</h3><table><tr><th>Name</th><th>Username</th><th>Role</th><th></th></tr>
+ ${DB.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${u.role}</td>
+ <td><button class="sec" onclick="changePass('${u.id}')">Change Password</button></td></tr>`).join('')}</table>
+ <div class="row" style="margin-top:10px"><input id="uname" placeholder="Name"><input id="uuser" placeholder="Username">
+ <input id="upass" placeholder="Password"><select id="urole"><option>cashier</option><option>manager</option><option>admin</option></select>
+ <button onclick="addUser()">Add User</button></div></div>
+ <div class="card"><h3>Backup & Restore</h3>
+ <p class="muted">Data is saved in this browser (localStorage). Take backup regularly — if browser data is cleared, restore from backup file.</p>
+ <p class="row"><button class="ok" onclick="backup()">Download Backup</button>
+ <label style="flex:1">Restore from backup file<input type="file" accept=".json" onchange="restore(this)"></label></p>
+ <p><button class="danger" onclick="if(confirm('Reset ALL data?')){DB=seed();save();location.reload()}">Reset All Data</button></p></div>`}
+function saveSettings(){DB.settings={name:val('setname'),address:val('setaddr'),phone:val('setphone'),tax:num('settax'),footer:val('setfoot')};
+ save();$('bizName').textContent=DB.settings.name;alert('Settings saved')}
+function changePass(id){const u=DB.users.find(x=>x.id===id);const p=prompt('New password for '+u.username);
+ if(p){u.password=p;save();alert('Password changed')}}
+function addUser(){if(!val('uuser')||!val('upass'))return alert('Username & password required');
+ DB.users.push({id:uid(),name:val('uname')||val('uuser'),username:val('uuser'),password:val('upass'),role:val('urole')});save();go('settings')}
+function backup(){download('fast-food-backup-'+today()+'.json',JSON.stringify(DB,null,2),'application/json')}
+function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings||!d.menu)throw 0;DB=d;save();alert('Backup restored');location.reload()}
+ catch(e){alert('Invalid backup file')}};r.readAsText(f)}
+save();document.getElementById('loginLogo').innerHTML=icon('flame');
+if(user)showApp();
+</script></body></html>
